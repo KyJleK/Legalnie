@@ -168,7 +168,7 @@ th.us{color:var(--blue);border-radius:12px 12px 0 0}
 .join .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,60px);align-items:start}
 .join p{color:var(--mut);margin-top:14px}
 .formbox{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px);min-height:300px}
-.formbox iframe{width:100%;border:0;min-height:520px}
+.formbox iframe{width:100%;border:0;display:block}
 .pv label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
 .pv input,.pv select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:16px Onest,sans-serif;background:#fff;color:var(--ink)}
 .pv .consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mut);margin:16px 0}
@@ -264,10 +264,22 @@ const VOIV=["dolnośląskie","kujawsko-pomorskie","lubelskie","lubuskie","łódz
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let lang="ru";
 
+// Tally's embed script resizes the iframe to the form's full height (no inner scrollbar on phones)
+function loadTally(){
+  const go=()=>{ if(window.Tally) Tally.loadEmbeds(); else document.querySelectorAll("iframe[data-tally-src]:not([src])").forEach(f=>f.src=f.dataset.tallySrc); };
+  if(window.Tally){ go(); return; }
+  if(document.getElementById("tally-js")) return;
+  const s=document.createElement("script");
+  s.id="tally-js"; s.src="https://tally.so/widgets/embed.js";
+  s.onload=go; s.onerror=go;
+  document.body.appendChild(s);
+}
+
 function renderForm(){
   const box=document.getElementById("formbox"), t=T[lang];
   if(TALLY_ID){
-    box.innerHTML='<iframe title="Legalnie" loading="lazy" src="https://tally.so/embed/'+encodeURIComponent(TALLY_ID)+'?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1&lang='+lang+'"></iframe>';
+    box.innerHTML='<iframe title="Legalnie" loading="lazy" height="900" data-tally-src="https://tally.so/embed/'+encodeURIComponent(TALLY_ID)+'?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1&lang='+lang+'"></iframe>';
+    loadTally();
     return;
   }
   box.innerHTML='<form class="pv" novalidate><p class="pvnote">'+esc(t.pvNote)+'</p>'+
