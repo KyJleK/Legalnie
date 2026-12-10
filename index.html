@@ -263,6 +263,14 @@ priv:["<b>Data controller:</b> Artiom, contact: legalnie.app@gmail.com.","<b>Wha
 const VOIV=["dolnośląskie","kujawsko-pomorskie","lubelskie","lubuskie","łódzkie","małopolskie","mazowieckie","opolskie","podkarpackie","podlaskie","pomorskie","śląskie","świętokrzyskie","warmińsko-mazurskie","wielkopolskie","zachodniopomorskie"];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let lang="ru";
+// Source tag from the link (?src=ua223): kept for the visit and sent to the Tally hidden field "src"
+const SRC=(()=>{
+  let s="";
+  try{ s=new URLSearchParams(location.search).get("src")||sessionStorage.getItem("legalnie-src")||""; }catch(e){}
+  s=s.replace(/[^\w.-]/g,"").slice(0,40);
+  try{ if(s) sessionStorage.setItem("legalnie-src",s); }catch(e){}
+  return s||"direct";
+})();
 
 // Tally's embed script resizes the iframe to the form's full height (no inner scrollbar on phones)
 function loadTally(){
@@ -278,7 +286,7 @@ function loadTally(){
 function renderForm(){
   const box=document.getElementById("formbox"), t=T[lang];
   if(TALLY_ID){
-    box.innerHTML='<iframe title="Legalnie" loading="lazy" height="900" data-tally-src="https://tally.so/embed/'+encodeURIComponent(TALLY_ID)+'?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1&lang='+lang+'"></iframe>';
+    box.innerHTML='<iframe title="Legalnie" loading="lazy" height="900" data-tally-src="https://tally.so/embed/'+encodeURIComponent(TALLY_ID)+'?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1&lang='+lang+'&src='+encodeURIComponent(SRC)+'"></iframe>';
     loadTally();
     return;
   }
